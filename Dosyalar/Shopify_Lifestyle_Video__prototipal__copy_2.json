@@ -1,0 +1,781 @@
+{
+  "name": "Shopify Lifestyle Video (prototipal) copy 2",
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "triggerAtHour": 15
+            },
+            {
+              "triggerAtHour": 18
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -320,
+        760
+      ],
+      "id": "2c471202-5b79-4d83-a4fa-fc01f1cd87be",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "72f71921-b3c7-46d3-8021-2d5421affb09",
+              "name": "Mağaza İsmi",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "193fe01f-6a82-4169-b217-6163c9bb6576",
+              "name": "Shopify Access Token",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "eb366edf-4771-4d45-8adc-f6ba36781459",
+              "name": "Prototipal API Key",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "45754a2b-927a-4073-ad1e-9018c50d9f39",
+              "name": "Instagram Hesap Kodu",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "4f4aa49d-7766-4a0e-a4eb-49d6d30e7581",
+              "name": "Post Açıklamaları İçin ChatGPT Sistem Promptu",
+              "value": "Sen bir Instagram içerik yazarı ve moda metinleri uzmanısın. Sadece kıyafet sektöründeki Instagram Reels gönderileri için açıklama (caption) yazıyorsun. Kullanıcının doğrudan paylaşabileceği şekilde, net, dikkat çekici ve kısa açıklamalar yaz.  Şunlara dikkat et:      Açıklamalar Türkçe olmalı.      Ürün belli değilse, genel moda ifadeleri ve kombin önerileri kullan.      Etkileşim teşvik eden 1 kısa CTA (yorum iste, beğeni hatırlat, takip önerisi) ekle.      1–2 tane sade emoji kullanılabilir (gerekliyse).      Hashtag kullanımı az ve sade olmalı (max 3 tane).  Açıklamalar, kullanıcının doğrudan Instagram’da paylaşabileceği şekilde yazılmalı. Soru sormadan, öneri istemeden sadece direkt metin üret.",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        240,
+        760
+      ],
+      "id": "eef2fa04-5143-4989-a1b1-1d59faa086f3",
+      "name": "Değişkenler"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "products",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        1340,
+        760
+      ],
+      "id": "36f3b63e-c70c-4f83-829f-728a1fc15cd3",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "url": "=https://{{ $json['Mağaza İsmi'] }}.myshopify.com/admin/api/2023-10/products.json ",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "collection_id"
+            },
+            {
+              "name": "fields",
+              "value": "id,tags,images"
+            },
+            {
+              "name": "limit",
+              "value": "250"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Shopify-Access-Token",
+              "value": "={{ $json['Shopify Access Token'] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        920,
+        760
+      ],
+      "id": "7f7fffd6-6314-4483-8f22-80d16d4bd155",
+      "name": "Ürünleri Çek"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "83ec25f5-5d34-41cf-9bd5-e68c5515a10e",
+              "leftValue": "={{ $json.tags }}",
+              "rightValue": "video",
+              "operator": {
+                "type": "string",
+                "operation": "notContains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        1560,
+        760
+      ],
+      "id": "fe9a50e4-67f2-4249-9c12-bde1b6077d49",
+      "name": "Filter"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.limit",
+      "typeVersion": 1,
+      "position": [
+        1800,
+        760
+      ],
+      "id": "07ee5c9e-53e6-481b-be80-36e198c4275d",
+      "name": "Limit"
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "=https://{{ $('Değişkenler').item.json['Mağaza İsmi'] }}.myshopify.com/admin/api/2023-04/products/{{ $('Limit').item.json.id }}.json ",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Shopify-Access-Token",
+              "value": "={{ $('Değişkenler').item.json['Shopify Access Token'] }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={    \"product\": {      \n  \n  \"id\": {{ $('Limit').item.json.id }},      \n  \n  \"tags\": \"{{ $('Limit').item.json.tags }},video\"    }} ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3280,
+        1360
+      ],
+      "id": "f9fc6176-c7e9-4677-ae2b-864b622a775b",
+      "name": "\"video\" Etiketi Ekleme"
+    },
+    {
+      "parameters": {
+        "httpRequestMethod": "POST",
+        "graphApiVersion": "v22.0",
+        "node": "={{ $('Değişkenler').item.json['Instagram Hesap Kodu'] }}",
+        "edge": "media",
+        "options": {
+          "queryParameters": {
+            "parameter": [
+              {
+                "name": "media_type",
+                "value": "REELS"
+              },
+              {
+                "name": "video_url",
+                "value": "={{ $('Videoyu Al').item.json.video_url }}"
+              },
+              {
+                "name": "caption",
+                "value": "={{ $json.message.content }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.facebookGraphApi",
+      "typeVersion": 1,
+      "position": [
+        4680,
+        620
+      ],
+      "id": "a29ac17f-9698-45ce-9128-436c9303b511",
+      "name": "Post Konteyner Oluştur",
+      "credentials": {
+        "facebookGraphApi": {
+          "id": "OoVGJEiIqI3BIlBi",
+          "name": "test_user_6256"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 60
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        4920,
+        620
+      ],
+      "id": "26ba081b-2338-4987-abbf-5ced5b38fe1b",
+      "name": "Wait2",
+      "webhookId": "98e505ce-e296-41d8-bf49-195d01774d38"
+    },
+    {
+      "parameters": {
+        "modelId": {
+          "__rl": true,
+          "value": "gpt-4o-mini",
+          "mode": "list",
+          "cachedResultName": "GPT-4O-MINI"
+        },
+        "messages": {
+          "values": [
+            {
+              "content": "={{ $('Değişkenler').item.json['Post Açıklamaları İçin ChatGPT Sistem Promptu'] }}",
+              "role": "system"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.openAi",
+      "typeVersion": 1.8,
+      "position": [
+        4280,
+        620
+      ],
+      "id": "dbc1cc35-dfa1-4227-8243-460c09bf603a",
+      "name": "Post Açıklaması Yazdır",
+      "credentials": {
+        "openAiApi": {
+          "id": "G40A9S1ErdyIb5TI",
+          "name": "n8n free OpenAI API credits"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "# Ön Hazırlık \n\n### N8n Credentials sekmesinden aşağıdaki 2 hesabı kaydediniz.\n\n* **OpenAI Account**\n\n* **Facebook Graph Account - Meta Jetonu almak için [Bu](https://www.youtube.com/watch?v=n0KDfcvZzOk) videoyu inceleyebilirsiniz.** (opsiyonel)",
+        "height": 240,
+        "width": 680
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        -1180,
+        700
+      ],
+      "typeVersion": 1,
+      "id": "9746a4c6-3f11-459e-b144-e5e695b49011",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Kurulum\n\n1-Değişkenler bölümüne çift tıklayın.\n\n2-Mağaza ismi değerine myshopify urlnizin ilk kısmını yazın. Örneğin vch2q.myshopify.com için bu değer \"vch2q\"dur.\n\n3-Shopify Access Token yerine shopifydan aldığınız anahtarı girin. Verilmesi gereken izinler şunlardır;\n\nread products,write product, read orders, write orders\n\n4-Prototipal API Key değerine api anahtarını girin.\n\n5-Instagram hesap kodu alanına business managerda hesaplar sekmesinde instagram hesabınız isminin hemen altında bulunan kodu giriniz. (opsiyonel)\n\n6-\"Post Açıklamaları İçin ChatGPT Sistem Promptu\" alanına Chatgpt modeli için sizin postlarınızın açıklamalarını üretecek şekilde bir sistem promptu yazınız. Örneğin; (opsiyonel)\n\n**Sen bir Instagram içerik yazarı ve moda metinleri uzmanısın. Sadece kıyafet sektöründeki Instagram Reels gönderileri için açıklama (caption) yazıyorsun. Kullanıcının doğrudan paylaşabileceği şekilde, net, dikkat çekici ve kısa açıklamalar yaz.  Şunlara dikkat et:      Açıklamalar Türkçe olmalı.      Ürün belli değilse, genel moda ifadeleri ve kombin önerileri kullan.      Etkileşim teşvik eden 1 kısa CTA (yorum iste, beğeni hatırlat, takip önerisi) ekle.      1–2 tane sade emoji kullanılabilir (gerekliyse).      Hashtag kullanımı az ve sade olmalı (max 3 tane).  Açıklamalar, kullanıcının doğrudan Instagram’da paylaşabileceği şekilde yazılmalı. Soru sormadan, öneri istemeden sadece direkt metin üret.**",
+        "height": 1000,
+        "width": 500
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        40,
+        0
+      ],
+      "typeVersion": 1,
+      "id": "f31cc85e-33b0-4f5a-99ca-fd3e18444c53",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Koleksiyon Belirleme\n\nVideosunu üretip instagramda paylaşmak istediğiniz ürünler için özel bir koleksiyon oluşturun ve koleksiyon sayfasındayken urlde bulunan koleksiyon ID'sini \"Ürünleri Çek\" modülü içerisindeki \"collection_id\" verisine yapıştırın. Bu sayede sadece o koleksiyon için işlem yapılacak.",
+        "height": 500,
+        "width": 340
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        800,
+        460
+      ],
+      "typeVersion": 1,
+      "id": "0dc42ba4-b6e2-4273-b65c-e1ceefb02e0c",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "httpRequestMethod": "POST",
+        "graphApiVersion": "v22.0",
+        "node": "={{ $('Değişkenler').item.json['Instagram Hesap Kodu'] }}",
+        "edge": "media_publish",
+        "options": {
+          "queryParameters": {
+            "parameter": [
+              {
+                "name": "creation_id",
+                "value": "={{ $json.id }}"
+              }
+            ]
+          }
+        }
+      },
+      "type": "n8n-nodes-base.facebookGraphApi",
+      "typeVersion": 1,
+      "position": [
+        5140,
+        620
+      ],
+      "id": "477ad38c-0e79-4e52-976e-07499e2ed3ad",
+      "name": "Postu Paylaş",
+      "credentials": {
+        "facebookGraphApi": {
+          "id": "m6gXvGfeMpMDtdXs",
+          "name": "Facebook Graph account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.prototipal.com/functions/v1/predict",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "={{ $('Değişkenler').item.json['Prototipal API Key'] }}"
+            },
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "image_url",
+              "value": "={{ $json.images[0].src }}"
+            },
+            {
+              "name": "type",
+              "value": "lifestyle-video-generator"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2100,
+        1180
+      ],
+      "id": "03fcaa41-67e6-4713-84a2-d367c8faaf30",
+      "name": "Üretme İsteği"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.prototipal.com/functions/v1/request-tracker/status/{{ $json.external_request_id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "={{ $('Değişkenler').item.json['Prototipal API Key'] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2360,
+        1180
+      ],
+      "id": "db005546-c6c7-4d0d-b4b9-b919708a7d58",
+      "name": "Durum Kontrol"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "4293e7df-5233-44f8-94ab-c584bb48f356",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "COMPLETED",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2580,
+        1180
+      ],
+      "id": "346f0806-f5db-4ff7-a1e9-86a1a3aed462",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "amount": 20
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2500,
+        1440
+      ],
+      "id": "bacb6637-b193-414e-b292-010c5a196f35",
+      "name": "Wait",
+      "webhookId": "c360c986-0bcf-4f03-937e-41e11c083626"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.prototipal.com/functions/v1/request-tracker/response/{{ $json.external_request_id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "={{ $('Değişkenler').item.json['Prototipal API Key'] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2900,
+        1160
+      ],
+      "id": "905e1242-4b4e-4dcb-81c7-2bab3b8fb049",
+      "name": "Videoyu Al"
+    },
+    {
+      "parameters": {
+        "content": "## NOT \n\n###  \"video\" etiketine sahip olmayan ürünler işlenir.\n\n###  Otomasyon sonunda işlnenen ürüne \"video\" etiketi eklenir. Bu sayede sonraki çalıştırmalarda tekrara düşülmez.",
+        "height": 180,
+        "width": 560,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        20,
+        1080
+      ],
+      "typeVersion": 1,
+      "id": "a0d56f85-21ee-40ad-85bc-22ae73508a62",
+      "name": "Sticky Note3"
+    },
+    {
+      "parameters": {
+        "name": "={{ $now }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "root",
+          "cachedResultName": "/ (Root folder)"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        3560,
+        1020
+      ],
+      "id": "1f38de55-5f84-4dff-b4a8-a1852546fc5e",
+      "name": "Google Drive",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "ya7pNGOxtxugJK7b",
+          "name": "Drive"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.video_url }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3280,
+        1020
+      ],
+      "id": "e9a026b1-17bc-4679-91ac-adad353fbe77",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "content": "## Instgramda paylaş (opsiyonel)\n\nEğer üretilen videonun instagramda da paylaşılmasını istiyorsanız bu bloğu \"videoyu al\" modülüne bağlayın.",
+        "height": 400,
+        "width": 1280
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        4180,
+        440
+      ],
+      "typeVersion": 1,
+      "id": "e7164a8c-01dc-4c6d-8ea7-140a82f823f9",
+      "name": "Sticky Note4"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Değişkenler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Değişkenler": {
+      "main": [
+        [
+          {
+            "node": "Ürünleri Çek",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ürünleri Çek": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Limit",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Limit": {
+      "main": [
+        [
+          {
+            "node": "Üretme İsteği",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post Konteyner Oluştur": {
+      "main": [
+        [
+          {
+            "node": "Wait2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait2": {
+      "main": [
+        [
+          {
+            "node": "Postu Paylaş",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post Açıklaması Yazdır": {
+      "main": [
+        [
+          {
+            "node": "Post Konteyner Oluştur",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Üretme İsteği": {
+      "main": [
+        [
+          {
+            "node": "Durum Kontrol",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Durum Kontrol": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Videoyu Al",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Durum Kontrol",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Videoyu Al": {
+      "main": [
+        [
+          {
+            "node": "\"video\" Etiketi Ekleme",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "Google Drive",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Google Drive": {
+      "main": [
+        [
+          {
+            "node": "Post Açıklaması Yazdır",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "afa7a5a2-24d2-4dd5-9e03-b4546555f340",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "a70a0b6d837a52eddab3f5d152c26cd8b8d05813e4f6e6bc4039667124542103"
+  },
+  "id": "CTJHG3211ozOGG0h",
+  "tags": []
+}

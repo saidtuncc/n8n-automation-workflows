@@ -1,0 +1,690 @@
+{
+  "name": "Shopify Görsel Güncelleyici (prototipal) copy",
+  "nodes": [
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -340,
+        540
+      ],
+      "id": "03c7d91c-56e1-4172-935d-59431aa1bff7",
+      "name": "When clicking ‘Execute workflow’"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "a94ac81a-16ca-4aca-b82e-9a6d651443cf",
+              "leftValue": "={{ $json.tags }}",
+              "rightValue": "yenilendi",
+              "operator": {
+                "type": "string",
+                "operation": "notContains"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.2,
+      "position": [
+        1320,
+        540
+      ],
+      "id": "4befd8f7-b341-4afc-935a-31a813f7e1e5",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "batchSize": "=1",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1580,
+        640
+      ],
+      "id": "d0a07c81-ecac-48aa-8a3b-98dc4057a4bd",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {},
+      "type": "n8n-nodes-base.noOp",
+      "name": "Replace Me",
+      "typeVersion": 1,
+      "position": [
+        3460,
+        940
+      ],
+      "id": "48c57941-f10a-4699-a17a-8df9a209f36b"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.prototipal.com/functions/v1/request-tracker/status/{{ $json.external_request_id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "={{ $('Değişkenler').item.json['Prototipal API Key'] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2280,
+        700
+      ],
+      "id": "c044b273-aeb6-4a56-ad44-f095f9dcaab3",
+      "name": "Durum Kontrolü"
+    },
+    {
+      "parameters": {
+        "amount": 10
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2060,
+        700
+      ],
+      "id": "44a7f0fb-306e-48a6-8599-3d382f1093b6",
+      "name": "Wait",
+      "webhookId": "dc35f042-ff25-4a71-ab80-03d481c62a79"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 2
+          },
+          "conditions": [
+            {
+              "id": "2dc06c60-eae5-4880-93e2-068c6e3a3d6e",
+              "leftValue": "={{ $json.status }}",
+              "rightValue": "COMPLETED",
+              "operator": {
+                "type": "string",
+                "operation": "equals",
+                "name": "filter.operator.equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 2.2,
+      "position": [
+        2480,
+        700
+      ],
+      "id": "a2ab8ce6-e913-482a-ac1a-4e4ada2f7938",
+      "name": "If"
+    },
+    {
+      "parameters": {
+        "amount": 4
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2680,
+        880
+      ],
+      "id": "61e1dd8a-8411-405d-8dc6-b85a43d5a3be",
+      "name": "Wait1",
+      "webhookId": "588228a0-9e48-4b70-bc77-d0bfc08276cf"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.prototipal.com/functions/v1/request-tracker/response/{{ $('Üretim İsteği').item.json.external_request_id }}",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "x-api-key",
+              "value": "={{ $('Değişkenler').item.json['Prototipal API Key'] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2780,
+        660
+      ],
+      "id": "a0a5a139-cbe6-427e-b1c2-41a22991b317",
+      "name": "Görseli Al"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "972f0ee2-00dc-4b54-9e41-fd3c7e906391",
+              "name": "Mağaza İsmi",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "84a878c9-a5db-4dc6-93e1-45a2af734bb6",
+              "name": "Shopify Access Token",
+              "value": "",
+              "type": "string"
+            },
+            {
+              "id": "c303ab0b-5da4-471b-b126-a7032bb802e9",
+              "name": "Prototipal API Key",
+              "value": "",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        140,
+        540
+      ],
+      "id": "cee6aa5d-d8b4-4beb-95db-1a8cc63b3cd2",
+      "name": "Değişkenler"
+    },
+    {
+      "parameters": {
+        "method": "PUT",
+        "url": "=https://{{ $('Değişkenler').item.json['Mağaza İsmi'] }}.myshopify.com/admin/api/2023-04/products/{{ $('Loop Over Items').item.json.id }}.json ",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Shopify-Access-Token",
+              "value": "={{ $('Değişkenler').item.json['Shopify Access Token'] }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={    \"product\": {      \n  \n  \"id\": {{ $('Loop Over Items').item.json.id }},      \n  \n  \"tags\": \"{{ $('Loop Over Items').item.json.tags }},yenilendi\"    }} ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3620,
+        660
+      ],
+      "id": "784cb43f-a6c5-48fb-9070-980fe98104d4",
+      "name": "\"yenilendi\" Tagı Ekle"
+    },
+    {
+      "parameters": {
+        "url": "=https://{{ $json['Mağaza İsmi'] }}.myshopify.com/admin/api/2023-10/products.json ",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "collection_id"
+            },
+            {
+              "name": "fields",
+              "value": "id,tags,images"
+            },
+            {
+              "name": "limit",
+              "value": "250"
+            }
+          ]
+        },
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Shopify-Access-Token",
+              "value": "={{ $json['Shopify Access Token'] }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        700,
+        540
+      ],
+      "id": "d664fce3-6f6f-4a01-a4d9-896dd4f3a411",
+      "name": "Ürünleri Çek"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "products",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        1080,
+        540
+      ],
+      "id": "09810f7c-95f3-4638-90ab-db744e32770c",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "content": "## Kurulum\n\n1-Değişkenler bölümüne çift tıklayın.\n\n2-Mağaza ismi değerine myshopify urlnizin ilk kısmını yazın. Örneğin vch2q.myshopify.com için bu değer \"vch2q\"dur.\n\n3-Shopify Access Token yerine shopifydan aldığınız anahtarı girin. Verilmesi gereken izinler şunlardır;\n\nread products,write product, read orders, write orders\n\n4-Prototipal API Key değerine ise api anahtarını girin.\n\n5-Sadece \"Değişkenler\" modülünü güncellemeniz ve eğer koleksiyon bazlı işlem yapacaksanız \"Ürünleri Çek\" modülüne koleksiyon ID'sini yapıştırmanız yeterlidir. Otomasyondaki diğer kısımlara müdahele etmenize gerek yoktur.",
+        "height": 760,
+        "width": 380
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "typeVersion": 1,
+      "position": [
+        0,
+        0
+      ],
+      "id": "7eb3192f-41d4-4d7c-a4fe-4b25976a0c26",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## ÖNEMLİ NOT!\n\nShopify API hakkında bilinmesi gereken, tek seferde maksimum 250 ürün çekilebileceği. Shopify daha fazlasına müsaade etmiyor.\n\nEğer 250'den fazla ürün varsa koleksiyonlara bölerek her koleksiyonu ayrı işleme almak mantıklı olacaktır.\n\nShopifyda koleksiyon sayfanıza gidiniz. Url şu şekilde görünecektir;\n\nhttps://admin.shopify.com/store/xxxx-xx/collections/322213904569\n\nBurdaki \"322213904569\" koleksiyon numaranız. Bu numarayı \"Ürünleri Çek\" modülü içerisindeki \"collection_id\" değerine yapıştırınız. Bunu yapınca bu otomasyon yalnızca o koleksiyondakiler için çalışacaktır. \n\nEğer bu özelliği kullanmaz istemezseniz \"collection_id\" değerini boş bırakınız.",
+        "height": 720,
+        "width": 420
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        540,
+        0
+      ],
+      "typeVersion": 1,
+      "id": "599fe7da-79b0-4a62-a76f-59fdb07a8aa3",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.prototipal.com/functions/v1/predict",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            },
+            {
+              "name": "x-api-key",
+              "value": "={{ $('Değişkenler').item.json['Prototipal API Key'] }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "image_url",
+              "value": "={{ $json.images[0].src }}"
+            },
+            {
+              "name": "type",
+              "value": "shopify-image-updater"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1840,
+        700
+      ],
+      "id": "e1c15325-35f1-4fbe-90c1-a56556c6879d",
+      "name": "Üretim İsteği"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://{{ $('Değişkenler').item.json['Mağaza İsmi'] }}.myshopify.com/admin/api/2023-04/products/{{ $('Loop Over Items').item.json.id }}/images.json",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Shopify-Access-Token",
+              "value": "={{ $('Değişkenler').item.json['Shopify Access Token'] }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"image\": {\n    \"src\": \"{{ $json.gorsel_1[0].url }}\",\n    \"position\": 1\n  }\n} ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3000,
+        660
+      ],
+      "id": "baa8a34a-89e4-40f0-80f3-950691105d19",
+      "name": "Görsel 1 Ürüne Ekle"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://{{ $('Değişkenler').item.json['Mağaza İsmi'] }}.myshopify.com/admin/api/2023-04/products/{{ $('Loop Over Items').item.json.id }}/images.json",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Shopify-Access-Token",
+              "value": "={{ $('Değişkenler').item.json['Shopify Access Token'] }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"image\": {\n    \"src\": \"{{ $('Görseli Al').item.json.gorsel_2[0].url }}\",\n    \"position\": 2\n  }\n} ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3200,
+        660
+      ],
+      "id": "8bfe086f-8b09-4977-a7c2-ab1035aaec5f",
+      "name": "Görsel 2 Ürüne Ekle"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://{{ $('Değişkenler').item.json['Mağaza İsmi'] }}.myshopify.com/admin/api/2023-04/products/{{ $('Loop Over Items').item.json.id }}/images.json",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "X-Shopify-Access-Token",
+              "value": "={{ $('Değişkenler').item.json['Shopify Access Token'] }}"
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"image\": {\n    \"src\": \"{{ $('Görseli Al').item.json.gorsel_3[0].url }}\",\n    \"position\": 3\n  }\n} ",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        3400,
+        660
+      ],
+      "id": "b449da39-3949-4d0e-80c8-abeb4b085edf",
+      "name": "Görsel 3 Ürüne Ekle"
+    },
+    {
+      "parameters": {
+        "content": "## NOT \n\n###  \"yenilendi\" etiketine sahip olmayan ürünler işlenir.\n\n### Otomasyon sonunda işlnenen ürüne \"yenilendir\" etiketi eklenir. Bu sayede sonraki çalıştırmalarda tekrara düşülmez.",
+        "height": 180,
+        "width": 560,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        20,
+        860
+      ],
+      "typeVersion": 1,
+      "id": "4e8c5267-7010-4517-adfa-074914764205",
+      "name": "Sticky Note2"
+    }
+  ],
+  "pinData": {
+    "When clicking ‘Execute workflow’": [
+      {
+        "json": {}
+      }
+    ],
+    "Üretim İsteği": [
+      {
+        "json": {
+          "external_request_id": "40344128-af29-4ffb-a641-f8b9cba5bff1",
+          "status_url": "https://queue.fal.run/workflows/PROTOTIPAL/shopify-gorsel-guncelleyici/requests/40344128-af29-4ffb-a641-f8b9cba5bff1/status",
+          "response_url": "https://queue.fal.run/workflows/PROTOTIPAL/shopify-gorsel-guncelleyici/requests/40344128-af29-4ffb-a641-f8b9cba5bff1",
+          "status": "IN_QUEUE",
+          "request_id": "9ce7f758-2d63-4b0e-b660-66290600f399"
+        }
+      }
+    ]
+  },
+  "connections": {
+    "When clicking ‘Execute workflow’": {
+      "main": [
+        [
+          {
+            "node": "Değişkenler",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Üretim İsteği",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Replace Me": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Durum Kontrolü",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Durum Kontrolü": {
+      "main": [
+        [
+          {
+            "node": "If",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "If": {
+      "main": [
+        [
+          {
+            "node": "Görseli Al",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait1": {
+      "main": [
+        [
+          {
+            "node": "Durum Kontrolü",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Görseli Al": {
+      "main": [
+        [
+          {
+            "node": "Görsel 1 Ürüne Ekle",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Değişkenler": {
+      "main": [
+        [
+          {
+            "node": "Ürünleri Çek",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "\"yenilendi\" Tagı Ekle": {
+      "main": [
+        [
+          {
+            "node": "Replace Me",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ürünleri Çek": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Üretim İsteği": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Görsel 1 Ürüne Ekle": {
+      "main": [
+        [
+          {
+            "node": "Görsel 2 Ürüne Ekle",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Görsel 2 Ürüne Ekle": {
+      "main": [
+        [
+          {
+            "node": "Görsel 3 Ürüne Ekle",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Görsel 3 Ürüne Ekle": {
+      "main": [
+        [
+          {
+            "node": "\"yenilendi\" Tagı Ekle",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1"
+  },
+  "versionId": "dc1b6e92-0f9f-4f43-8831-99a4a3c58197",
+  "meta": {
+    "instanceId": "a70a0b6d837a52eddab3f5d152c26cd8b8d05813e4f6e6bc4039667124542103"
+  },
+  "id": "IBxgLDiAnz6OKm3W",
+  "tags": []
+}
